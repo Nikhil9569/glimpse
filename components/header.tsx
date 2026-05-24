@@ -19,6 +19,12 @@ export async function Header() {
         <div className="flex items-center gap-3">
           {user ? (
             <>
+              <Link
+                href="/submit"
+                className="text-sm font-medium hover:text-stone-700"
+              >
+                Submit project
+              </Link>
               <div className="flex items-center gap-2">
                 {user.user_metadata?.avatar_url && (
                   <img

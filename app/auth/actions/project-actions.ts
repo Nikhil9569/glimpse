@@ -1,0 +1,75 @@
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { projectSchema } from "@/lib/validation/project-schema";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+
+/**
+ * Server action for submitting a new project.
+ * Re-validates input using the same Zod schema as the client form.
+ * Inserts into Supabase, then redirects to the homepage.
+ */
+export async function submitProject(formData: FormData) {
+  const supabase = await createClient();
+
+  // 1. Check user is signed in
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/?error=not-signed-in");
+  }
+
+  // 2. Parse form data
+  const rawInput = {
+    title: formData.get("title")?.toString() ?? "",
+    description: formData.get("description")?.toString() ?? "",
+    github_url: formData.get("github_url")?.toString() ?? "",
+    demo_url: formData.get("demo_url")?.toString() ?? "",
+    category_id: formData.get("category_id")?.toString() ?? "",
+    tags: (formData.get("tags")?.toString() ?? "")
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+    tech_stack: (formData.get("tech_stack")?.toString() ?? "")
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+  };
+
+  // 3. Server-side validation with same Zod schema
+  const parsed = projectSchema.safeParse(rawInput);
+
+  if (!parsed.success) {
+    // For now, return the errors as a simple string.
+    // In a future iteration we can return them to the form for inline display.
+    const firstError =
+      parsed.error.issues[0]?.message ?? "Validation failed";
+    return { ok: false as const, error: firstError };
+  }
+
+  // 4. Insert into Supabase
+  const { error } = await supabase.from("projects").insert({
+    user_id: user.id,
+    title: parsed.data.title,
+    description: parsed.data.description,
+    github_url: parsed.data.github_url,
+    demo_url: parsed.data.demo_url || null,
+    category_id: parsed.data.category_id,
+    tags: parsed.data.tags,
+    tech_stack: parsed.data.tech_stack,
+  });
+
+  if (error) {
+    console.error("Project insert error:", error.message);
+    return { ok: false as const, error: error.message };
+  }
+
+  // 5. Revalidate the homepage cache so the new project shows up
+  revalidatePath("/");
+
+  // 6. Redirect to home
+  redirect("/");
+}
