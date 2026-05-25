@@ -60,13 +60,11 @@ export const projectSchema = z.object({
 
   tags: z
     .array(z.string().trim().min(1).max(30))
-    .max(5, "Maximum 5 tags allowed")
-    .default([]),
+    .max(5, "Maximum 5 tags allowed"),
 
   tech_stack: z
     .array(z.string().trim().min(1).max(30))
-    .max(10, "Maximum 10 tech stack items allowed")
-    .default([]),
+    .max(10, "Maximum 10 tech stack items allowed"),
 });
 
 export type ProjectFormValues = z.infer<typeof projectSchema>;
