@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Header } from "@/components/header";
 import "./globals.css";
+import { Footer } from "@/components/footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,8 +15,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Showcase",
-  description: "A platform where developers showcase frontend projects with cross-device previews",
+  title: {
+    default: "Showcase — Find frontend projects worth cloning",
+    template: "%s · Showcase",
+  },
+  description:
+    "Discover beautifully-designed frontend projects from developers around the world. See how they look across devices, and explore the code on GitHub.",
+  openGraph: {
+    title: "Showcase",
+    description: "Find frontend projects worth cloning.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -31,6 +41,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <Header />
         {children}
+        <Footer />
         </body>
     </html>
   );

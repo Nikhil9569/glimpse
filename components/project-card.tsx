@@ -95,7 +95,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               />
             )}
             <span className="text-xs text-stone-600">
-              {project.profiles.display_name || project.profiles.username}
+              {project.profiles.username}
             </span>
           </div>
         )}
