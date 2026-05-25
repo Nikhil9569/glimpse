@@ -1,17 +1,12 @@
-"use client";
-
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 interface CategoryChipsProps {
   categories: { id: string; name: string }[];
+  activeCategory?: string;
 }
 
-export function CategoryChips({ categories }: CategoryChipsProps) {
-  const searchParams = useSearchParams();
-  const activeCategory = searchParams.get("category");
-
+export function CategoryChips({ categories, activeCategory }: CategoryChipsProps) {
   return (
     <div className="flex flex-wrap gap-2 mb-8">
       <Link

@@ -34,7 +34,9 @@ export default async function Home({ searchParams }: HomePageProps) {
         <p className="text-lg text-stone-600">Discover beautifully-designed projects, see how they look across devices, and explore the code on GitHub.</p>
       </section>
 
-      {categories && categories.length > 0 && (<CategoryChips categories={categories} />)}
+      {categories && categories.length > 0 && (
+  <CategoryChips categories={categories} activeCategory={category} />
+)}
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded text-sm mb-6">Error loading projects: {error.message}</div>
