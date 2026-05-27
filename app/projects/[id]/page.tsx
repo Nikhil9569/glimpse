@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Star, ArrowLeft, ExternalLink } from "lucide-react";
+import { DeleteProjectButton } from "@/components/delete-project-button";
 
 interface ProjectPageProps {
   params: Promise<{ id: string }>;
@@ -12,6 +13,11 @@ interface ProjectPageProps {
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { id } = await params;
   const supabase = await createClient();
+
+// Fetch current user (to determine if they own this project)
+const {
+  data: { user },
+} = await supabase.auth.getUser();
 
   // Fetch project with joined author and category
   const { data: project, error } = await supabase
@@ -29,6 +35,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       star_count,
       view_count,
       created_at,
+      user_id,
       profiles ( username, display_name, avatar_url, github_url ),
       categories ( name )
     `
@@ -172,6 +179,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 </a>
               </Button>
             )}
+
+            {user?.id === project.user_id && (
+  <div className="pt-3 border-t border-stone-200">
+    <DeleteProjectButton projectId={project.id} projectTitle={project.title} />
+  </div>
+          )}
           </div>
 
           {/* Author card */}

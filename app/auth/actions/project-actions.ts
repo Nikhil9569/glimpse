@@ -73,3 +73,30 @@ export async function submitProject(formData: FormData) {
   // 6. Redirect to home
   redirect("/");
 }
+
+export async function deleteProject(projectId: string) {
+  const supabase = await createClient();
+
+  // Verify user is signed in
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false as const, error: "Not signed in" };
+  }
+
+  // Delete the project. RLS policy ensures only the owner can delete.
+  const { error } = await supabase
+    .from("projects")
+    .delete()
+    .eq("id", projectId);
+
+  if (error) {
+    console.error("Delete error:", error.message);
+    return { ok: false as const, error: error.message };
+  }
+
+  revalidatePath("/");
+  redirect("/");
+}
