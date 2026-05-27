@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Star, ArrowLeft, ExternalLink } from "lucide-react";
 import { DeleteProjectButton } from "@/components/delete-project-button";
+import { ViewportPreview } from "@/components/viewport-preview";
 
 interface ProjectPageProps {
   params: Promise<{ id: string }>;
@@ -71,43 +72,39 @@ const {
       </Link>
 
       {/* Hero preview placeholder */}
-      <div className="aspect-[16/9] bg-gradient-to-br from-stone-100 via-stone-200 to-stone-300 rounded-lg mb-8 relative">
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-          <span className="text-stone-500 text-sm font-medium mb-2">
-            Responsive preview coming in v2
-          </span>
-          <span className="text-stone-400 text-xs max-w-md">
-            You&apos;ll be able to view this project across mobile, tablet, and
-            desktop viewports directly here.
-          </span>
-        </div>
-        {category && (
-          <Badge
-            variant="secondary"
-            className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm"
-          >
-            {category.name}
-          </Badge>
-        )}
-      </div>
+      <div className="mb-8">
+  {project.demo_url ? (
+    <ViewportPreview demoUrl={project.demo_url} />
+  ) : (
+    <div className="aspect-[16/9] bg-gradient-to-br from-stone-100 via-stone-200 to-stone-300 rounded-lg flex flex-col items-center justify-center text-center px-6">
+      <span className="text-stone-500 text-sm font-medium mb-2">No live demo provided</span>
+      <span className="text-stone-400 text-xs max-w-md">
+        This project does not have a live demo URL. View the code on GitHub using the link in the sidebar.
+      </span>
+    </div>
+  )}
+</div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
         {/* Main content */}
         <div className="lg:col-span-2 space-y-8">
           {/* Title + meta */}
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-3">
-              {project.title}
-            </h1>
-            <div className="flex items-center gap-4 text-sm text-stone-600">
-              <div className="flex items-center gap-1">
-                <Star size={14} />
-                {project.star_count} {project.star_count === 1 ? "star" : "stars"}
-              </div>
-              <span className="text-stone-400">·</span>
-              <span>Submitted {submittedDate}</span>
-            </div>
-          </div>
+  {category && (
+    <Badge variant="secondary" className="mb-3">
+      {category.name}
+    </Badge>
+  )}
+  <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-3">{project.title}</h1>
+  <div className="flex items-center gap-4 text-sm text-stone-600">
+    <div className="flex items-center gap-1">
+      <Star size={14} />
+      {project.star_count} {project.star_count === 1 ? "star" : "stars"}
+    </div>
+    <span className="text-stone-400">·</span>
+    <span>Submitted {submittedDate}</span>
+  </div>
+</div>
 
           {/* Description */}
           <div>

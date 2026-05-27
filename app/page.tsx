@@ -18,7 +18,7 @@ export default async function Home({ searchParams }: HomePageProps) {
 
   let projectsQuery = supabase
     .from("projects")
-    .select(`id, title, description, category_id, tags, tech_stack, star_count, created_at, profiles(username, display_name, avatar_url), categories(name)`)
+    .select(`id, title, description, category_id, demo_url, tags, tech_stack, star_count, created_at, profiles(username, display_name, avatar_url), categories(name)`)
     .order("created_at", { ascending: false });
 
   if (category) {
