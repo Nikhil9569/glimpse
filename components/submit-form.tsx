@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { createClient } from "@/lib/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   projectSchema,
@@ -42,6 +43,7 @@ export function SubmitForm({ categories }: { categories: Category[] }) {
       description: "",
       github_url: "",
       demo_url: "",
+      hero_image: "",
       tags: [],
       tech_stack: [],
     },
@@ -50,6 +52,7 @@ export function SubmitForm({ categories }: { categories: Category[] }) {
   const selectedCategory = watch("category_id");
   const tags = watch("tags");
   const techStack = watch("tech_stack");
+  const heroImage = watch("hero_image");
 
   async function onSubmit(values: ProjectFormValues) {
     setServerError(null);
@@ -61,6 +64,7 @@ export function SubmitForm({ categories }: { categories: Category[] }) {
     formData.set("description", values.description);
     formData.set("github_url", values.github_url);
     formData.set("demo_url", values.demo_url ?? "");
+    formData.set("hero_image", values.hero_image ?? "");
     formData.set("category_id", values.category_id);
     formData.set("tags", values.tags.join(","));
     formData.set("tech_stack", values.tech_stack.join(","));
@@ -146,6 +150,12 @@ export function SubmitForm({ categories }: { categories: Category[] }) {
         </p>
       </div>
 
+    {/* Hero image */}
+<HeroImageInput
+  value={heroImage ?? ""}
+  onChange={(url) => setValue("hero_image", url, { shouldValidate: true })}
+/>
+
       {/* Category */}
       <div>
         <Label htmlFor="category_id">Category</Label>
@@ -226,6 +236,130 @@ interface TagInputProps {
   onChange: (tags: string[]) => void;
   max: number;
   error?: string;
+}
+
+// ============================================================================
+// HERO IMAGE INPUT
+// Upload a screenshot to Supabase Storage, then return the public URL.
+// ============================================================================
+
+interface HeroImageInputProps {
+  value: string;
+  onChange: (url: string) => void;
+}
+
+function HeroImageInput({ value, onChange }: HeroImageInputProps) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setError(null);
+
+    // Client-side validation
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image must be 5MB or smaller");
+      return;
+    }
+    if (!["image/png", "image/jpeg", "image/jpg", "image/webp"].includes(file.type)) {
+      setError("Only PNG, JPEG, or WebP images allowed");
+      return;
+    }
+
+    setUploading(true);
+
+    try {
+      const supabase = createClient();
+
+      // Get current user (we need their ID for the file path)
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        setError("You must be signed in to upload images");
+        setUploading(false);
+        return;
+      }
+
+      // Build a unique filename: <user_id>/<timestamp>-<random>.<ext>
+      const ext = file.name.split(".").pop() ?? "png";
+      const filename = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+      // Upload the file
+      const { error: uploadError } = await supabase.storage
+        .from("project-images")
+        .upload(filename, file, {
+          cacheControl: "3600",
+          upsert: false,
+        });
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      // Get the public URL
+      const { data: urlData } = supabase.storage
+        .from("project-images")
+        .getPublicUrl(filename);
+
+      onChange(urlData.publicUrl);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Upload failed";
+      setError(message);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleRemove() {
+    onChange("");
+    setError(null);
+  }
+
+  return (
+    <div>
+      <Label>Hero image (optional)</Label>
+      <div className="mt-1.5">
+        {value ? (
+          <div className="relative inline-block">
+            <img
+              src={value}
+              alt="Hero preview"
+              className="rounded-md border border-stone-200 max-h-48"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleRemove}
+              className="mt-2"
+            >
+              Remove image
+            </Button>
+          </div>
+        ) : (
+          <div className="border-2 border-dashed border-stone-200 rounded-md p-6 text-center">
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/jpg,image/webp"
+              onChange={handleFileChange}
+              disabled={uploading}
+              className="block w-full text-sm text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:bg-stone-900 file:text-white file:text-sm hover:file:bg-stone-800 file:cursor-pointer cursor-pointer disabled:opacity-50"
+            />
+            {uploading && (
+              <p className="text-sm text-stone-500 mt-2">Uploading...</p>
+            )}
+          </div>
+        )}
+        {error && (
+          <p className="text-sm text-red-600 mt-1">{error}</p>
+        )}
+        <p className="text-xs text-stone-500 mt-1">
+          A screenshot of your project's homepage. PNG, JPEG, or WebP, up to 5MB.
+        </p>
+      </div>
+    </div>
+  );
 }
 
 function TagInput({ label, hint, value, onChange, max, error }: TagInputProps) {

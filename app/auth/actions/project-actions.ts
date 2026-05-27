@@ -28,6 +28,7 @@ export async function submitProject(formData: FormData) {
     description: formData.get("description")?.toString() ?? "",
     github_url: formData.get("github_url")?.toString() ?? "",
     demo_url: formData.get("demo_url")?.toString() ?? "",
+    hero_image: formData.get("hero_image")?.toString() ?? "",
     category_id: formData.get("category_id")?.toString() ?? "",
     tags: (formData.get("tags")?.toString() ?? "")
       .split(",")
@@ -57,6 +58,7 @@ export async function submitProject(formData: FormData) {
     description: parsed.data.description,
     github_url: parsed.data.github_url,
     demo_url: parsed.data.demo_url || null,
+    hero_image: parsed.data.hero_image || null,
     category_id: parsed.data.category_id,
     tags: parsed.data.tags,
     tech_stack: parsed.data.tech_stack,

@@ -54,6 +54,12 @@ export const projectSchema = z.object({
     .optional()
     .or(z.literal("")), // allow empty string
 
+  hero_image: z
+  .string()
+  .url("Must be a valid URL")
+  .optional()
+  .or(z.literal("")),
+
   category_id: z.enum(CATEGORY_IDS, {
     message: "Please select a category",
   }),
