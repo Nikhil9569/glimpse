@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -57,9 +58,11 @@ export function DeleteProjectButton({
           </div>
         )}
         <DialogFooter>
-          <Button variant="outline" disabled={isDeleting}>
-            Cancel
-          </Button>
+          <DialogClose asChild>
+        <Button variant="outline" disabled={isDeleting}>
+          Cancel
+        </Button>
+          </DialogClose>
           <Button
             variant="default"
             className="bg-red-600 hover:bg-red-700"
