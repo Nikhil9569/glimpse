@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { SignInButton } from "@/components/auth/sign-in-button";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { HeaderNav } from "@/components/header-nav";
 
 export async function Header() {
   const supabase = await createClient();
@@ -19,12 +20,7 @@ export async function Header() {
         <div className="flex items-center gap-3">
           {user ? (
             <>
-              <Link
-                href="/submit"
-                className="text-sm font-medium hover:text-stone-700"
-              >
-                Submit project
-              </Link>
+            <HeaderNav />
               <div className="flex items-center gap-2">
                 {user.user_metadata?.avatar_url && (
                   <img
