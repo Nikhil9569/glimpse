@@ -1,4 +1,4 @@
-# ShowCase
+# glimpse
 
 A discovery platform for frontend projects with live cross-device responsive previews.
 
@@ -172,8 +172,8 @@ Indexes include B-tree on foreign keys and timestamps, GIN on array columns, and
 
 ```bash
 # Clone
-git clone https://github.com/Nikhil9569/showcase.git
-cd showcase
+git clone https://github.com/Nikhil9569/glimpse.git
+cd glimpse
 
 # Install
 npm install

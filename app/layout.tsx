@@ -16,13 +16,13 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Showcase — Find frontend projects worth cloning",
-    template: "%s · Showcase",
+    default: "Glimpse — Find frontend projects worth cloning",
+    template: "%s · Glimpse",
   },
   description:
     "Discover beautifully-designed frontend projects from developers around the world. See how they look across devices, and explore the code on GitHub.",
   openGraph: {
-    title: "Showcase",
+    title: "Glimpse",
     description: "Find frontend projects worth cloning.",
     type: "website",
   },

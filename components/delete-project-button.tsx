@@ -48,7 +48,7 @@ export function DeleteProjectButton({
         <DialogHeader>
           <DialogTitle>Delete this project?</DialogTitle>
           <DialogDescription>
-            This will permanently remove &quot;{projectTitle}&quot; from Showcase. This action cannot be undone.
+            This will permanently remove &quot;{projectTitle}&quot; from glimpse. This action cannot be undone.
           </DialogDescription>
         </DialogHeader>
         {error && (
