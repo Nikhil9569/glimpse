@@ -7,10 +7,10 @@ const RESOURCES_LINKS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-stone-200 bg-stone-50 mt-20">
-      <div className="max-w-6xl mx-auto px-6 py-12">
-        {/* Top section — brand + resources */}
-        <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-8 md:gap-16 mb-10">
+    <footer className="border-t border-stone-200 bg-stone-50 mt-16">
+  <div className="max-w-6xl mx-auto px-6 py-8">
+    {/* Top section — brand + resources */}
+    <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-8 md:gap-16 mb-6">
           {/* Brand */}
           <div>
             <Link href="/" className="inline-block">
@@ -25,11 +25,11 @@ export function Footer() {
           </div>
 
           {/* Resources */}
-          <div className="md:justify-self-end md:min-w-[140px]">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-900 mb-4">
-              Resources
-            </h3>
-            <ul className="space-y-2.5">
+          <div className="md:justify-self-end md:min-w-[140px] md:pt-1.5">
+  <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-900 mb-3">
+    Resources
+  </h3>
+            <ul className="space-y-2">
               {RESOURCES_LINKS.map((link) =>
                 link.external ? (
                   <li key={link.href}>
@@ -59,7 +59,7 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="pt-6 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="pt-5 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <p className="text-xs text-stone-500">
             © {new Date().getFullYear()} Glimpse. All rights reserved.
           </p>
