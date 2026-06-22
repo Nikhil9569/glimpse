@@ -102,3 +102,61 @@ export async function deleteProject(projectId: string) {
   revalidatePath("/");
   redirect("/");
 }
+
+export async function toggleStar(projectId: string) {
+  const supabase = await createClient();
+
+  // Check user is signed in
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false as const, error: "not-signed-in" };
+  }
+
+  // Check if already starred
+  const { data: existingStar, error: fetchError } = await supabase
+    .from("stars")
+    .select("user_id")
+    .eq("project_id", projectId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (fetchError) {
+    console.error("Fetch star error:", fetchError.message);
+    return { ok: false as const, error: fetchError.message };
+  }
+
+  if (existingStar) {
+    // Unstar
+    const { error: deleteError } = await supabase
+      .from("stars")
+      .delete()
+      .eq("project_id", projectId)
+      .eq("user_id", user.id);
+
+    if (deleteError) {
+      console.error("Delete star error:", deleteError.message);
+      return { ok: false as const, error: deleteError.message };
+    }
+  } else {
+    // Star
+    const { error: insertError } = await supabase
+      .from("stars")
+      .insert({
+        project_id: projectId,
+        user_id: user.id,
+      });
+
+    if (insertError) {
+      console.error("Insert star error:", insertError.message);
+      return { ok: false as const, error: insertError.message };
+    }
+  }
+
+  // Revalidate lists and detail page
+  revalidatePath("/");
+  revalidatePath(`/projects/${projectId}`);
+  return { ok: true as const, starred: !existingStar };
+}
