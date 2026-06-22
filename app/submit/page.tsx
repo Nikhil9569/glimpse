@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { SubmitForm } from "@/components/submit-form";
+import { ProjectForm } from "@/components/project-form";
 
 export default async function SubmitPage() {
   const supabase = await createClient();
@@ -32,7 +32,7 @@ export default async function SubmitPage() {
         </p>
       </div>
 
-      <SubmitForm categories={categories ?? []} />
+      <ProjectForm categories={categories ?? []} />
     </main>
   );
 }

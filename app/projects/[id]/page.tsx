@@ -233,7 +233,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
 
               {user?.id === project.user_id && (
-                <div className="pt-3 border-t border-border/40">
+                <div className="pt-3 border-t border-border/40 flex flex-col gap-2">
+                  <Button asChild variant="outline" size="lg" className="w-full font-semibold border-border hover:bg-muted/50 cursor-pointer">
+                    <Link href={`/projects/${project.id}/edit`}>
+                      Edit Project Details
+                    </Link>
+                  </Button>
                   <DeleteProjectButton projectId={project.id} projectTitle={project.title} />
                 </div>
               )}

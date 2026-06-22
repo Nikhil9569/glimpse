@@ -159,4 +159,70 @@ export async function toggleStar(projectId: string) {
   revalidatePath("/");
   revalidatePath(`/projects/${projectId}`);
   return { ok: true as const, starred: !existingStar };
+}
+
+export async function updateProject(projectId: string, formData: FormData) {
+  const supabase = await createClient();
+
+  // 1. Check user is signed in
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false as const, error: "Not signed in" };
+  }
+
+  // 2. Parse form data
+  const rawInput = {
+    title: formData.get("title")?.toString() ?? "",
+    description: formData.get("description")?.toString() ?? "",
+    github_url: formData.get("github_url")?.toString() ?? "",
+    demo_url: formData.get("demo_url")?.toString() ?? "",
+    hero_image: formData.get("hero_image")?.toString() ?? "",
+    category_id: formData.get("category_id")?.toString() ?? "",
+    tags: (formData.get("tags")?.toString() ?? "")
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+    tech_stack: (formData.get("tech_stack")?.toString() ?? "")
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+  };
+
+  // 3. Server-side validation
+  const parsed = projectSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    const firstError = parsed.error.issues[0]?.message ?? "Validation failed";
+    return { ok: false as const, error: firstError };
+  }
+
+  // 4. Update in Supabase
+  const { error } = await supabase
+    .from("projects")
+    .update({
+      title: parsed.data.title,
+      description: parsed.data.description,
+      github_url: parsed.data.github_url,
+      demo_url: parsed.data.demo_url || null,
+      hero_image: parsed.data.hero_image || null,
+      category_id: parsed.data.category_id,
+      tags: parsed.data.tags,
+      tech_stack: parsed.data.tech_stack,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", projectId);
+
+  if (error) {
+    console.error("Project update error:", error.message);
+    return { ok: false as const, error: error.message };
+  }
+
+  // 5. Revalidate cache
+  revalidatePath("/");
+  revalidatePath(`/projects/${projectId}`);
+
+  // 6. Redirect back to the project page
+  redirect(`/projects/${projectId}`);
 }
