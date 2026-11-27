@@ -2,6 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ProjectCard } from "@/components/project-card";
 import { CategoryChips } from "@/components/category-chips";
+import { getHomepageData } from "@/lib/home-cache";
+import { redis, getUserStarsCacheKey } from "@/lib/redis";
 
 interface HomePageProps {
   searchParams: Promise<{ category?: string }>;
@@ -11,37 +13,69 @@ export default async function Home({ searchParams }: HomePageProps) {
   const { category } = await searchParams;
   const supabase = await createClient();
 
-  const { data: { user } } = await supabase.auth.getUser();
 
-  const { data: categories } = await supabase
-    .from("categories")
-    .select("id, name")
-    .order("display_order");
 
-  let projectsQuery = supabase
-    .from("projects")
-    .select(`id, title, description, category_id, demo_url, hero_image, tags, tech_stack, star_count, created_at, profiles(username, display_name, avatar_url), categories(name)`)
-    .order("star_count", { ascending: false })
-    .order("created_at", { ascending: false });
+const getUserStars = async (): Promise<string[]> => {
 
-  if (category) {
-    projectsQuery = projectsQuery.eq("category_id", category);
-  }
+  const { data, error } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
 
-  const { data: projects, error } = await projectsQuery;
+  if (error || !userId) return [];
 
-  let userStars: string[] = [];
-  if (user) {
-    const { data: stars } = await supabase
-      .from("stars")
-      .select("project_id")
-      .eq("user_id", user.id);
-    if (stars) {
-      userStars = stars.map((s) => s.project_id);
+  const cacheKey = getUserStarsCacheKey(userId);
+
+  // 1. Check Redis
+  if (redis) {
+    try {
+      const cached = await redis.get<string[]>(cacheKey);
+
+      if (cached !== null) {
+        console.log("User Stars CACHE HIT");
+
+        return cached;
+      }
+
+      console.log("User Stars CACHE MISS");
+    } catch {
+      console.warn("Stars cache read failed");
     }
   }
 
+  // 2. Fetch from Supabase
+  const { data: stars, error: starsError } = await supabase
+    .from("stars")
+    .select("project_id")
+    .eq("user_id", userId);
 
+  if (starsError) {
+    console.warn("Stars fetching failed");
+    return [];
+  }
+
+  const starIds = stars?.map((s) => s.project_id) ?? [];
+
+  // 3. Store successful results in Redis
+  if (redis) {
+    try {
+      await redis.set(cacheKey, starIds, {
+        ex: 60,
+      });
+    } catch {
+      console.warn("Stars cache write failed");
+    }
+  }
+  return starIds;
+};
+
+
+const [
+  { categories, projects, error },
+  userStars
+] = await Promise.all([
+  getHomepageData(category),
+  getUserStars()
+]);
+  
   return (
     <main className="relative flex-1 w-full bg-grid-pattern py-12 sm:py-16 md:py-20 overflow-hidden">
       {/* Decorative Radial Glows */}
@@ -106,4 +140,4 @@ export default async function Home({ searchParams }: HomePageProps) {
       </div>
     </main>
   );
-}
+}

@@ -7,6 +7,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import { DeleteProjectButton } from "@/components/delete-project-button";
 import { ViewportPreview } from "@/components/viewport-preview";
 import { StarButton } from "@/components/star-button";
+import { getProjectData } from "@/lib/project-cache";
 
 interface ProjectPageProps {
   params: Promise<{ id: string }>;
@@ -21,29 +22,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Fetch project with joined author and category
-  const { data: project, error } = await supabase
-    .from("projects")
-    .select(
-      `
-      id,
-      title,
-      description,
-      github_url,
-      demo_url,
-      category_id,
-      tags,
-      tech_stack,
-      star_count,
-      view_count,
-      created_at,
-      user_id,
-      profiles ( username, display_name, avatar_url, github_url ),
-      categories ( name )
-    `
-    )
-    .eq("id", id)
-    .single();
+  const { data: project, error } = await getProjectData(id);
 
   if (error || !project) {
     notFound();
@@ -139,7 +118,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           {/* Description Section */}
           <div className="bg-card border border-border/60 dark:border-border/30 rounded-xl p-6 shadow-sm space-y-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              About Glimpse Showcase
+              About
             </h2>
             <p className="text-sm text-foreground/80 whitespace-pre-wrap leading-relaxed">
               {project.description}
@@ -287,4 +266,4 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       </div>
     </main>
   );
-}
+}

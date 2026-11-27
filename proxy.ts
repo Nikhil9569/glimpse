@@ -35,7 +35,7 @@ export async function proxy(request: NextRequest) {
   );
 
   // This actually triggers the session refresh if needed
-  await supabase.auth.getUser();
+  await supabase.auth.getClaims();
 
   return response;
 }

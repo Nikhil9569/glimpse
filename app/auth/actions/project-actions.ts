@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { projectSchema } from "@/lib/validation/project-schema";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { invalidateHomepageCache, invalidateUserStarsCache, invalidateProjectCache } from "@/lib/redis";
 
 /**
  * Server action for submitting a new project.
@@ -70,6 +71,7 @@ export async function submitProject(formData: FormData) {
   }
 
   // 5. Revalidate the homepage cache so the new project shows up
+  await invalidateHomepageCache();
   revalidatePath("/");
 
   // 6. Redirect to home
@@ -98,7 +100,10 @@ export async function deleteProject(projectId: string) {
     console.error("Delete error:", error.message);
     return { ok: false as const, error: error.message };
   }
-
+  await Promise.all([
+  invalidateHomepageCache(),
+  invalidateProjectCache(projectId)
+  ]);
   revalidatePath("/");
   redirect("/");
 }
@@ -156,6 +161,11 @@ export async function toggleStar(projectId: string) {
   }
 
   // Revalidate lists and detail page
+  await Promise.all([
+  invalidateHomepageCache(),
+  invalidateUserStarsCache(user.id),
+  invalidateProjectCache(projectId)
+  ]);
   revalidatePath("/");
   revalidatePath(`/projects/${projectId}`);
   return { ok: true as const, starred: !existingStar };
@@ -220,9 +230,13 @@ export async function updateProject(projectId: string, formData: FormData) {
   }
 
   // 5. Revalidate cache
+  await Promise.all([
+  invalidateHomepageCache(),
+  invalidateProjectCache(projectId)
+  ]);
   revalidatePath("/");
   revalidatePath(`/projects/${projectId}`);
 
   // 6. Redirect back to the project page
   redirect(`/projects/${projectId}`);
-}
+}
